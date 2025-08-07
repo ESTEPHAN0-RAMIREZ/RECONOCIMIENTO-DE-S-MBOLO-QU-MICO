@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+<meta charset="UTF-8">
+<title>Reconocimiento de Símbolos Químicos : SIMBOLO NO RECONOCIDO - ORIGINAL(tesseract.js))</title>
+<head><meta charset="UTF-8">
+<title>Reconocimiento de Símbolos Químicos</title>
+<!--<script src="https://cdn.jsdelivr.net/npm/tesseract.js@2.1.1/dist/tesseract.min.js"></script>-->
+
+<script src="tesseract.min.js"></script>
+<style>
+body, html {
+margin: 0;
+overflow: hidden;
+font-family: Arial, sans-serif;
+background: black;
+color: #fff;}
+#video {
+position: absolute;
+width: 100vw;
+height: 100vh;
+object-fit: cover;}
+#info {
+position: absolute;
+bottom: 10px;
+left: 10px;
+background: rgba(0,0,0,0.7);
+padding: 15px;
+border-radius: 10px;
+max-width: 80vw;
+font-size: 18px;
+border: 1px solid #00ffff;}
+</style>
+</head>
+<body>
+<video id="video" autoplay muted playsinline></video>
+<div id="info">Detectando símbolo...</div>
+<script>
+const video = document.getElementById('video');
+const info = document.getElementById('info');
+
+// Mapa de información por símbolo
+const elementos = {
+H: "Hidrógeno (H) - Número atómico: 1. Gas incoloro, el más ligero.",
+O: "Oxígeno (O) - Número atómico: 8. Gas vital para la respiración.",
+Na: "Sodio (Na) - Número atómico: 11. Metal alcalino, muy reactivo.",
+Cl: "Cloro (Cl) - Número atómico: 17. Gas tóxico, usado en desinfección.",
+He: "Helio (He) - Número atómico: 2. Gas noble, no reactivo.",
+Fe: "Hierro (Fe) - Número atómico: 26. Metal duro, conductor.",
+C: "Carbono (C) - Número atómico: 6. Base de la vida.",};
+
+// Acceder a la cámara
+navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+.then(stream => {
+video.srcObject = stream;});
+
+// OCR cada 3 segundos
+setInterval(async () => {
+const canvas = document.createElement('canvas');
+canvas.width = video.videoWidth;
+canvas.height = video.videoHeight;
+const ctx = canvas.getContext('2d');
+ctx.drawImage(video, 0, 0);
+const { data: { text } } = await Tesseract.recognize(canvas, 'eng');
+const detectado = text.trim().split(/\s+/).find(t => elementos[t]);
+if (detectado) {
+info.innerHTML = `<strong>${detectado}</strong>: ${elementos[detectado]}`;}
+else {info.textContent = "Símbolo no reconocido.";}}, 500);
+</script>
+</body>
+</html>
